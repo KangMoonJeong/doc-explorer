@@ -59,7 +59,7 @@ class GraphView extends ItemView{
  }
  dictFile(){return this.app.vault.getAbstractFileByPath(DICT);}
  groups(file=this.dictFile()){return file?readGroups(this.app.metadataCache.getFileCache(file)?.frontmatter):[];}
- data(){return this.app.vault.getMarkdownFiles().map(f=>({f,m:this.app.metadataCache.getFileCache(f)?.frontmatter||{}})).filter(x=>arr(x.m.적용권리).length);}
+ data(){return this.app.vault.getMarkdownFiles().map(f=>({f,m:this.app.metadataCache.getFileCache(f)?.frontmatter||{}})).filter(x=>x.f.path!==DICT);}
  save(){this.plugin.saved=this.s;this.plugin.saveData(this.s);}
  writeDict(change){return this.app.fileManager.processFrontMatter(this.dictFile(),change);}
  setSaved(prop,change){this.s[prop]=change(arr(this.s[prop]));if(this.s.excluded)this.s.excluded[prop]=change(arr(this.s.excluded[prop]));this.save();}

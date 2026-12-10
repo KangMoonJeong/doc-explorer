@@ -12,7 +12,7 @@
 .ipms-status-cell{display:flex;flex-wrap:wrap;gap:4px}
 .ipms-graph [data-status]{--status-bg:#f7f8fa;--status-fg:#94a3b8;--status-border:#e6e9ee;background:var(--status-bg);color:var(--status-fg);border-color:var(--status-border)}
 .ipms-graph [data-status="대기중"]{--status-bg:#fff5cc;--status-fg:#785500;--status-border:#d9b950}
-.ipms-graph [data-status="처리중"]{--status-bg:#e5f0ff;--status-fg:#164c9b;--status-border:#86afe9}
+.ipms-graph [data-status="처리중"],.ipms-graph [data-status="진행중"]{--status-bg:#e5f0ff;--status-fg:#164c9b;--status-border:#86afe9}
 .ipms-graph [data-status="요청대기"]{--status-bg:#ffeddc;--status-fg:#92400e;--status-border:#ecb078}
 .ipms-graph [data-status="요청완료"]{--status-bg:#f0e7ff;--status-fg:#65349b;--status-border:#b89bd8}
 .ipms-graph [data-status="작업완료"],.ipms-graph [data-status="완료"]{--status-bg:#def5e5;--status-fg:#166534;--status-border:#7fc698}
@@ -27,7 +27,7 @@
 .ipms-panel{flex:0 0 285px;box-sizing:border-box;min-width:230px;padding:10px 10px;display:flex;flex-direction:column;overflow:hidden;gap:0}
 .ipms-panel>button{align-self:flex-start;flex-shrink:0;font-size:12px;height:27px;padding:3px 9px}
 .ipms-common{flex-shrink:0;margin:10px 0 8px;gap:7px;font-size:12px;line-height:1.4}
-.ipms-filter-body{min-height:0;overflow-y:auto;overflow-x:hidden;padding:2px 3px 4px;scrollbar-gutter:stable}
+.ipms-filter-body{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:2px 3px 4px;scrollbar-gutter:stable}
 .ipms-panel h4{font-size:12px;line-height:1.4;margin:11px 0 6px}
 .ipms-filter-section:first-child h4{margin-top:4px}
 .ipms-chips{gap:4px}

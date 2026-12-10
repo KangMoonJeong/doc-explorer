@@ -1,0 +1,108 @@
+.ipms-graph{display:flex!important;padding:0!important;height:100%;overflow:hidden}.ipms-panel{width:285px;min-width:230px;overflow:auto;padding:18px;border-right:1px solid var(--background-modifier-border)}.ipms-panel h4{margin:20px 0 9px}.ipms-muted,.ipms-summary{color:var(--text-muted);font-size:12px;line-height:1.7}.ipms-chips{display:flex;flex-wrap:wrap;gap:6px}.ipms-chips button{height:auto;white-space:normal;padding:6px 9px;font-size:12px;border-radius:14px}.ipms-chips button.is-selected{background:var(--interactive-accent);color:var(--text-on-accent)}.ipms-common{display:flex;gap:8px;margin-top:16px;align-items:center}.ipms-main{flex:1;min-width:0;display:flex;flex-direction:column;padding:16px;gap:12px}.ipms-toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.ipms-toolbar input{flex:1;min-width:150px}.ipms-toolbar span{font-size:12px}.ipms-results{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:4px}.ipms-result{flex-shrink:0;display:flex;justify-content:space-between;text-align:left;height:auto;padding:8px;gap:10px}.ipms-result small{color:var(--text-muted)}.ipms-empty{padding:40px;color:var(--text-muted)}
+
+.ipms-result{align-items:center;white-space:normal}.ipms-result-label{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}.ipms-result-title{overflow-wrap:anywhere}.ipms-result-status{flex-shrink:0;font-size:11px;line-height:1.5;padding:2px 7px;border-radius:10px;background:var(--background-secondary);border:1px solid var(--background-modifier-border);color:var(--text-muted);white-space:nowrap}.ipms-result small{text-align:right;overflow-wrap:anywhere}
+
+.ipms-list-header,.ipms-result{display:grid;grid-template-columns:minmax(170px,2.2fr) 76px minmax(140px,1.5fr) minmax(100px,1fr);gap:12px;min-width:560px;box-sizing:border-box;padding:10px 12px;text-align:left;align-items:start;line-height:1.6}
+.ipms-list-header{position:sticky;top:0;z-index:1;background:var(--background-secondary);color:var(--text-muted);font-size:12px;font-weight:600;flex-shrink:0;border:1px solid var(--background-modifier-border);border-radius:5px}
+.ipms-result-title,.ipms-result-rights,.ipms-result-category{min-width:0;overflow-wrap:anywhere}
+.ipms-result-rights,.ipms-result-category{font-size:12px;color:var(--text-muted)}
+.ipms-status-cell{text-align:left}.ipms-result-status{display:inline-block;margin:0;white-space:normal}
+
+.ipms-graph [hidden]{display:none!important}
+.ipms-status-cell{display:flex;flex-wrap:wrap;gap:4px}
+.ipms-graph [data-status]{--status-bg:#f7f8fa;--status-fg:#94a3b8;--status-border:#e6e9ee;background:var(--status-bg);color:var(--status-fg);border-color:var(--status-border)}
+.ipms-graph [data-status="대기중"]{--status-bg:#fff5cc;--status-fg:#785500;--status-border:#d9b950}
+.ipms-graph [data-status="처리중"]{--status-bg:#e5f0ff;--status-fg:#164c9b;--status-border:#86afe9}
+.ipms-graph [data-status="요청대기"]{--status-bg:#ffeddc;--status-fg:#92400e;--status-border:#ecb078}
+.ipms-graph [data-status="요청완료"]{--status-bg:#f0e7ff;--status-fg:#65349b;--status-border:#b89bd8}
+.ipms-graph [data-status="작업완료"],.ipms-graph [data-status="완료"]{--status-bg:#def5e5;--status-fg:#166534;--status-border:#7fc698}
+.ipms-graph [data-status="보류"]{--status-bg:#fce7f3;--status-fg:#be185d;--status-border:#f472b6}
+.ipms-graph [data-status="문서"]{--status-bg:#e4e8ef;--status-fg:#334155;--status-border:#8c9bb3}
+.ipms-chips button[data-status].is-selected{background:var(--status-bg);color:var(--status-fg);outline:2px solid var(--status-fg);outline-offset:1px;font-weight:700}
+.theme-dark .ipms-graph [data-status]{background:color-mix(in srgb,var(--status-bg) 16%,var(--background-primary));color:var(--status-border)}
+.theme-dark .ipms-chips button[data-status].is-selected{outline-color:var(--status-border)}
+.ipms-list-header .ipms-sort-button{padding:0;background:transparent;box-shadow:none;border:0;color:inherit;font:inherit;height:auto;text-align:left;cursor:pointer}.ipms-list-header .ipms-sort-button:hover{color:var(--text-accent)}.ipms-list-header .ipms-sort-button:focus-visible{outline:2px solid var(--interactive-accent);outline-offset:3px}
+
+/* Compact filters with a persistent status section. */
+.ipms-panel{flex:0 0 285px;box-sizing:border-box;min-width:230px;padding:10px 10px;display:flex;flex-direction:column;overflow:hidden;gap:0}
+.ipms-panel>button{align-self:flex-start;flex-shrink:0;font-size:12px;height:27px;padding:3px 9px}
+.ipms-common{flex-shrink:0;margin:10px 0 8px;gap:7px;font-size:12px;line-height:1.4}
+.ipms-filter-body{min-height:0;overflow-y:auto;overflow-x:hidden;padding:2px 3px 4px;scrollbar-gutter:stable}
+.ipms-panel h4{font-size:12px;line-height:1.4;margin:11px 0 6px}
+.ipms-filter-section:first-child h4{margin-top:4px}
+.ipms-chips{gap:4px}
+.ipms-chips button{font-size:11px;line-height:1.4;padding:3px 6px;min-height:24px;border-radius:8px}
+.ipms-status-footer{flex-shrink:0;border-top:1px solid var(--background-modifier-border);margin-top:8px;padding:0 3px 4px;background:var(--background-primary)}
+.ipms-status-footer h4{margin-top:8px}
+
+/* Keep theme button fills from turning document rows into solid blocks. */
+.ipms-graph button.ipms-result,
+.ipms-graph .ipms-chips button:not([data-status]):not(.is-selected),
+.ipms-graph .ipms-panel>button{
+ background:var(--background-primary)!important;
+ background-image:none!important;
+ color:var(--text-normal);
+ border:1px solid var(--background-modifier-border);
+ box-shadow:none!important;
+}
+.ipms-graph button.ipms-result:hover,
+.ipms-graph .ipms-chips button:not([data-status]):not(.is-selected):hover,
+.ipms-graph .ipms-panel>button:hover{
+ background:var(--background-secondary)!important;
+ border-color:var(--text-faint);
+}
+.ipms-graph .ipms-chips button:not([data-status]).is-selected{
+ background:var(--interactive-accent)!important;
+ color:var(--text-on-accent)!important;
+ background-image:none!important;
+ box-shadow:none!important;
+}
+.ipms-graph .ipms-chips button[data-status]{
+ background:var(--status-bg)!important;
+ color:var(--status-fg)!important;
+ border:1px solid var(--status-border);
+ background-image:none!important;
+ box-shadow:none!important;
+}
+.theme-dark .ipms-graph .ipms-chips button[data-status]{
+ background:color-mix(in srgb,var(--status-bg) 16%,var(--background-primary))!important;
+ color:var(--status-border)!important;
+}
+.ipms-graph .ipms-list-header button.ipms-sort-button{
+ background:transparent!important;
+ background-image:none!important;
+ border:0;
+ box-shadow:none!important;
+}
+.ipms-graph button:focus-visible{outline:2px solid var(--interactive-accent);outline-offset:2px}
+.ipms-panel-controls{display:flex;align-items:center;gap:7px;flex-shrink:0;margin-bottom:7px;white-space:nowrap}
+.ipms-graph .ipms-panel-controls>button{font-size:11px;line-height:1.3;height:26px;padding:3px 6px;flex-shrink:0;background:var(--background-primary)!important;color:var(--text-normal);border:1px solid var(--background-modifier-border);box-shadow:none!important}
+.ipms-panel-controls .ipms-common{margin:0;gap:4px;font-size:11px;line-height:1.3;white-space:nowrap}
+.ipms-panel-controls .ipms-common input{margin:0;flex-shrink:0}
+.ipms-list-header,.ipms-result{grid-template-columns:68px minmax(155px,2fr) minmax(115px,1.4fr) minmax(70px,.8fr) minmax(90px,1fr);min-width:570px;gap:10px}
+.ipms-graph .ipms-result-title{font-size:12px;line-height:1.6}
+.ipms-result-stage{font-size:12px;color:var(--text-muted);min-width:0;overflow-wrap:anywhere}
+.ipms-list-header,.ipms-result{grid-template-columns:68px minmax(155px,2fr) minmax(115px,1.4fr) minmax(70px,.8fr) minmax(90px,1fr) 80px;min-width:660px}
+.ipms-result-doctype{font-size:12px;color:var(--text-muted);min-width:0;overflow-wrap:anywhere}
+.ipms-graph [data-status="확인중"]{--status-bg:#fee2e2;--status-fg:#b91c1c;--status-border:#f87171}
+
+.ipms-search-box{position:relative;flex:1;min-width:150px;display:flex}
+.ipms-toolbar .ipms-search-box input{width:100%;min-width:0;padding-right:32px}
+.ipms-search-box input::-webkit-search-cancel-button{display:none}
+.ipms-graph .ipms-search-clear{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:24px;height:24px;padding:4px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;box-shadow:none;color:var(--text-muted);cursor:pointer}
+.ipms-graph .ipms-search-clear:hover{background:var(--background-modifier-hover);color:var(--text-normal)}
+.ipms-search-clear svg{width:14px;height:14px}
+
+.ipms-graph .ipms-panel .ipms-chips button.is-excluded{background:var(--background-primary)!important;color:var(--text-error)!important;border:1px dashed var(--text-error)!important;outline:none;font-weight:600}
+
+.ipms-panel-controls{flex-wrap:wrap;row-gap:5px}
+.ipms-graph .ipms-panel-controls>button.ipms-edit-toggle.is-editing{background:var(--interactive-accent)!important;color:var(--text-on-accent);border-color:var(--interactive-accent)}
+.ipms-panel h4{display:flex;align-items:center;gap:4px}
+.ipms-graph .ipms-group-remove,.ipms-graph .ipms-edit-remove{width:18px;height:18px;padding:2px;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent!important;box-shadow:none!important;color:var(--text-muted);cursor:pointer}
+.ipms-graph .ipms-group-remove:hover,.ipms-graph .ipms-edit-remove:hover{color:var(--text-error)}
+.ipms-group-remove svg,.ipms-edit-remove svg{width:12px;height:12px}
+.ipms-edit-chip{display:inline-flex;align-items:center;gap:1px;min-height:24px;padding:0 2px 0 0;border:1px solid var(--background-modifier-border);border-radius:8px;background:var(--background-primary);cursor:grab}
+.ipms-graph .ipms-edit-name{height:auto;min-height:22px;padding:2px 4px 2px 6px;font-size:11px;line-height:1.4;border:0;background:transparent!important;box-shadow:none!important;color:inherit;cursor:text}
+.ipms-graph .ipms-edit-add{height:auto;min-height:24px;padding:3px 8px;font-size:11px;border:1px dashed var(--text-faint)!important;border-radius:8px;background:transparent!important;box-shadow:none!important;color:var(--text-muted)}
+.ipms-chip-input{height:24px;width:110px;font-size:11px;padding:2px 6px;border-radius:8px}
+.ipms-group-add{margin-top:12px}

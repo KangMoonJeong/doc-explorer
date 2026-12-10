@@ -1,0 +1,9 @@
+{
+  "id": "ipms-filter-graph",
+  "name": "문서 탐색기",
+  "version": "0.1.0",
+  "minAppVersion": "1.5.0",
+  "description": "속성 값을 복수 선택하여 문서를 찾습니다.",
+  "author": "IPMS",
+  "isDesktopOnly": true
+}

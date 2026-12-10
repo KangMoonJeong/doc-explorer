@@ -1,0 +1,4 @@
+.obsidian/*
+!.obsidian/community-plugins.json
+!.obsidian/plugins/
+.obsidian/plugins/*/data.json

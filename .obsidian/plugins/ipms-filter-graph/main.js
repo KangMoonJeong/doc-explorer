@@ -1,7 +1,6 @@
 const {Plugin,ItemView,Modal,Notice,setIcon}=require('obsidian');
 const TYPE='ipms-filter-graph';
 const DICT='검색 선택값 사전.md';
-const PREFIX='선택';
 const PROPS={권리:'적용권리'};
 const DATA_VALUES=['적용권리','상태'];
 const arr=v=>v==null?[]:Array.isArray(v)?v.map(String):[String(v)];
@@ -28,11 +27,18 @@ function matches(meta,s,props){
  return !selected.length||values.some(x=>selected.includes(x));
  });
 }
-function readGroups(frontmatter){
- return Object.keys(frontmatter||{}).filter(k=>k.startsWith(PREFIX)&&k.length>PREFIX.length).map(key=>{
- const label=key.slice(PREFIX.length);
- return {key,label,prop:PROPS[label]||label,values:arr(frontmatter[key]).filter(v=>v.trim())};
- });
+function parseDict(text){
+ const head=[],groups=[];let group=null;
+ for(const line of text.split(/\r?\n/)){
+ const title=/^##\s+(.+?)\s*$/.exec(line),item=/^\s*[-*+]\s+(.+?)\s*$/.exec(line);
+ if(title){const label=title[1];group={key:label,label,prop:PROPS[label]||label,values:[]};groups.push(group);}
+ else if(group){if(item&&!group.values.includes(item[1]))group.values.push(item[1]);}
+ else head.push(line);
+ }
+ return {head,groups};
+}
+function dictText({head,groups}){
+ return head.join('\n').trimEnd()+groups.map(g=>'\n\n## '+g.label+g.values.map(v=>'\n- '+v).join('')).join('')+'\n';
 }
 function confirmBox(app,text,ok,warning=false){
  return new Promise(resolve=>{
@@ -55,35 +61,41 @@ class GraphView extends ItemView{
  this.panel=this.contentEl.createDiv({cls:'ipms-panel'});
  this.main=this.contentEl.createDiv({cls:'ipms-main'});
  this.registerEvent(this.app.metadataCache.on('resolved',()=>this.render()));
- this.render();
+ for(const name of ['create','modify','delete','rename'])this.registerEvent(this.app.vault.on(name,(f,old)=>{if(f.path===DICT||old===DICT)this.loadDict();}));
+ await this.loadDict();
  }
  dictFile(){return this.app.vault.getAbstractFileByPath(DICT);}
- groups(file=this.dictFile()){return file?readGroups(this.app.metadataCache.getFileCache(file)?.frontmatter):[];}
+ async loadDict(){const file=this.dictFile();this.dict=file?parseDict(await this.app.vault.read(file)):null;this.render();}
+ groups(){return this.dict?.groups||[];}
  data(){return this.app.vault.getMarkdownFiles().map(f=>({f,m:this.app.metadataCache.getFileCache(f)?.frontmatter||{}})).filter(x=>x.f.path!==DICT);}
  save(){this.plugin.saved=this.s;this.plugin.saveData(this.s);}
- writeDict(change){return this.app.fileManager.processFrontMatter(this.dictFile(),change);}
+ async writeDict(change){
+ await this.app.vault.process(this.dictFile(),text=>{const dict=parseDict(text);change(dict.groups);return dictText(dict);});
+ await this.loadDict();
+ }
+ editGroup(g,change){return this.writeDict(groups=>{const found=groups.find(x=>x.key===g.key);if(found)found.values=change(found.values);});}
  setSaved(prop,change){this.s[prop]=change(arr(this.s[prop]));if(this.s.excluded)this.s.excluded[prop]=change(arr(this.s.excluded[prop]));this.save();}
- addValue(g,val){return this.writeDict(fm=>{fm[g.key]=[...arr(fm[g.key]),val];});}
+ addValue(g,val){return this.editGroup(g,values=>[...values,val]);}
  async removeValue(g,val){
  if(!await confirmBox(this.app,`${g.label}에서 '${val}'을 지웁니다. 문서에 적힌 값은 그대로 둡니다.`,'지우기',true))return;
- await this.writeDict(fm=>{fm[g.key]=arr(fm[g.key]).filter(x=>x!==val);});
+ await this.editGroup(g,values=>values.filter(x=>x!==val));
  this.setSaved(g.prop,list=>list.filter(x=>x!==val));
  }
  async renameValue(g,from,to){
- const keys=[g.prop,g.key];
- const files=this.app.vault.getMarkdownFiles().filter(f=>{const m=this.app.metadataCache.getFileCache(f)?.frontmatter||{};return keys.some(k=>arr(m[k]).includes(from));});
- if(!await confirmBox(this.app,`${g.label}의 '${from}'을 '${to}'로 바꿉니다. 이 값을 쓰는 문서 ${files.filter(f=>f.path!==DICT).length}개도 함께 바뀝니다.`,'바꾸기'))return;
- for(const f of files)await this.app.fileManager.processFrontMatter(f,fm=>{for(const k of keys)if(fm[k]!=null)fm[k]=Array.isArray(fm[k])?fm[k].map(x=>String(x)===from?to:x):String(fm[k])===from?to:fm[k];});
- this.setSaved(g.prop,list=>list.map(x=>x===from?to:x));
+ const key=g.prop;
+ const files=this.app.vault.getMarkdownFiles().filter(f=>arr(this.app.metadataCache.getFileCache(f)?.frontmatter?.[key]).includes(from));
+ if(!await confirmBox(this.app,`${g.label}의 '${from}'을 '${to}'로 바꿉니다. 이 값을 쓰는 문서 ${files.length}개도 함께 바뀝니다.`,'바꾸기'))return;
+ await this.editGroup(g,values=>values.map(x=>x===from?to:x));
+ for(const f of files)await this.app.fileManager.processFrontMatter(f,fm=>{fm[key]=Array.isArray(fm[key])?fm[key].map(x=>String(x)===from?to:x):to;});
+ this.setSaved(key,list=>list.map(x=>x===from?to:x));
  }
  moveValue(g,val,before){
- const order=g.values.filter(x=>x!==val);order.splice(before==null?order.length:order.indexOf(before),0,val);
- return this.writeDict(fm=>{fm[g.key]=order;});
+ return this.editGroup(g,values=>{const order=values.filter(x=>x!==val);order.splice(before==null?order.length:order.indexOf(before),0,val);return order;});
  }
- addGroup(label){return this.writeDict(fm=>{fm[PREFIX+label]=[];});}
+ addGroup(label){return this.writeDict(groups=>{groups.push({key:label,label,values:[]});});}
  async removeGroup(g){
  if(!await confirmBox(this.app,`'${g.label}' 묶음을 지웁니다. 문서에 적힌 값은 그대로 둡니다.`,'지우기',true))return;
- await this.writeDict(fm=>{delete fm[g.key];});
+ await this.writeDict(groups=>{const i=groups.findIndex(x=>x.key===g.key);if(i>=0)groups.splice(i,1);});
  }
  dropTarget(el,g,before){
  el.ondragover=e=>{if(this.drag?.key===g.key)e.preventDefault();};
@@ -110,7 +122,7 @@ class GraphView extends ItemView{
  const listScroll=this.main.querySelector('.ipms-results')?.scrollTop||0;
  const active=this.main.ownerDocument.activeElement;
  const searchFocus=active&&this.main.contains(active)&&active.matches('.ipms-search-box input')?[active.selectionStart,active.selectionEnd]:null;
- const data=this.data(),dict=this.dictFile(),groups=this.groups(dict);this.panel.empty();
+ const data=this.data(),dict=this.dictFile(),groups=this.groups();this.panel.empty();
  const controls=this.panel.createDiv({cls:'ipms-panel-controls'});
  const reset=controls.createEl('button',{text:'필터 초기화'});reset.onclick=()=>{this.s={common:true,sortKey:this.s.sortKey,sortDirection:this.s.sortDirection};this.query='';this.save();this.render();};
  const edit=controls.createEl('button',{text:this.editing?'편집 끝':'편집',cls:this.editing?'ipms-edit-toggle is-editing':'ipms-edit-toggle'});edit.onclick=()=>{this.editing=!this.editing;this.inline=null;this.render();};

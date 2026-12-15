@@ -114,3 +114,8 @@
 .ipms-claude-action:hover{color:var(--text-normal);border-color:var(--interactive-accent)}
 .ipms-graph .ipms-list-header{padding-top:6px;padding-bottom:6px;align-items:center}
 .ipms-graph .ipms-list-header button.ipms-sort-button{height:auto!important;min-height:0;padding:0!important;line-height:1.4}
+.ipms-setup-step{margin:12px 0;padding:10px 12px;border:1px solid var(--background-modifier-border);border-radius:6px}
+.ipms-setup-step h4{margin:0 0 6px}
+.ipms-setup-step p{margin:0 0 8px;font-size:13px;color:var(--text-muted)}
+.ipms-setup-step input{width:100%;margin-bottom:8px}
+.ipms-setup-status{font-size:12px;margin-bottom:8px;overflow-wrap:anywhere}

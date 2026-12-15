@@ -241,6 +241,69 @@ class GraphView extends ItemView{
  clearSearch.onclick=()=>{search.value='';this.query='';clearSearch.hidden=true;update();search.focus();};update();
  }
 }
+const UPSTREAM_RE=/github\.com[:/]KangMoonJeong\/doc-explorer(\.git)?\/?$/i;
+const SKILLS=['doc-add','doc-review','code-apply'];
+const SETUP_SKIP='doc-explorer-setup-skip';
+function git(cwd,args){return new Promise(resolve=>require('child_process').execFile('git',args,{cwd,windowsHide:true,env:{...process.env,GIT_TERMINAL_PROMPT:'0'}},(err,stdout,stderr)=>resolve({ok:!err,out:String(stdout||'').trim(),err:String(stderr||'').trim()||err?.message||''})));}
+function skillPaths(vault){const path=require('path');return {src:path.join(vault,'.doc-workflow','skills'),dest:path.join(require('os').homedir(),'.claude','skills')};}
+async function setupNeeds(vault){
+ const fs=require('fs'),path=require('path');
+ const origin=await git(vault,['remote','get-url','origin']);
+ const {src,dest}=skillPaths(vault);
+ return {repo:origin.ok&&UPSTREAM_RE.test(origin.out),skills:fs.existsSync(src)&&SKILLS.some(n=>!fs.existsSync(path.join(dest,n)))};
+}
+async function connectRepo(vault,url){
+ const remotes=(await git(vault,['remote'])).out.split(/\s+/);
+ const steps=remotes.includes('upstream')?[['remote','set-url','origin',url]]:[['remote','rename','origin','upstream'],['remote','add','origin',url]];
+ for(const args of [...steps,['push','-u','origin','HEAD']]){const r=await git(vault,args);if(!r.ok)return 'git '+args.join(' ')+' 실패: '+r.err;}
+ return '';
+}
+function linkSkills(vault){
+ const fs=require('fs'),path=require('path'),{src,dest}=skillPaths(vault),done=[],kept=[];
+ fs.mkdirSync(dest,{recursive:true});
+ for(const n of SKILLS){const to=path.join(dest,n);if(fs.existsSync(to)){kept.push(n);continue;}fs.symlinkSync(path.join(src,n),to,'junction');done.push(n);}
+ return {done,kept};
+}
+class SetupModal extends Modal{
+ constructor(app,vault,needs){super(app);this.vault=vault;this.needs=needs;}
+ onOpen(){
+ const el=this.contentEl;el.empty();el.addClass('ipms-setup');
+ el.createEl('h3',{text:'첫 세팅'});
+ if(!this.needs.repo&&!this.needs.skills){el.createEl('p',{text:'할 일이 없습니다. 내 레포와 스킬이 모두 연결돼 있습니다.'});}
+ if(this.needs.repo){
+ const box=el.createDiv({cls:'ipms-setup-step'});
+ box.createEl('h4',{text:'1. 내 레포 연결'});
+ box.createEl('p',{text:'지금 origin이 원본 레포입니다. GitHub에 내 빈 레포를 만들고 주소를 넣습니다. 원본은 upstream이 됩니다.'});
+ const input=box.createEl('input',{attr:{type:'text',placeholder:'https://github.com/<내 계정>/<레포 이름>.git'}});
+ const status=box.createDiv({cls:'ipms-setup-status'});
+ const button=box.createEl('button',{text:'연결',cls:'mod-cta'});
+ button.onclick=async()=>{
+ const url=input.value.trim();
+ if(!/^(https:\/\/|git@)\S+$/.test(url)){status.setText('레포 주소를 넣어 주세요.');return;}
+ if(UPSTREAM_RE.test(url)){status.setText('원본 레포가 아니라 내 새 레포 주소를 넣어 주세요.');return;}
+ button.disabled=true;status.setText('연결하고 푸시하는 중입니다. GitHub 로그인 창이 뜨면 로그인합니다.');
+ const error=await connectRepo(this.vault,url);
+ button.disabled=false;
+ if(error){status.setText(error);return;}
+ status.setText('연결했습니다. 이제 origin은 '+url+'입니다.');input.disabled=true;button.remove();
+ };
+ }
+ if(this.needs.skills){
+ const box=el.createDiv({cls:'ipms-setup-step'});
+ box.createEl('h4',{text:(this.needs.repo?'2':'1')+'. 스킬 연결'});
+ box.createEl('p',{text:'이 보관함의 /doc-add, /doc-review, /code-apply 스킬을 내 개인 스킬 폴더에 연결합니다. 풀 받으면 스킬도 같이 바뀝니다.'});
+ const status=box.createDiv({cls:'ipms-setup-status'});
+ const button=box.createEl('button',{text:'스킬 연결',cls:'mod-cta'});
+ button.onclick=()=>{
+ try{const {done,kept}=linkSkills(this.vault);status.setText((done.length?done.join(', ')+' 연결했습니다. 클로드에서 새 세션을 열면 보입니다. ':'')+(kept.length?kept.join(', ')+'은 이미 있어서 그대로 뒀습니다.':''));button.remove();}
+ catch(e){status.setText('연결하지 못했습니다: '+e.message);}
+ };
+ }
+ const buttons=el.createDiv({cls:'modal-button-container'});
+ if(this.needs.repo||this.needs.skills)buttons.createEl('button',{text:'다시 묻지 않기'}).onclick=()=>{this.app.saveLocalStorage(SETUP_SKIP,'1');this.close();};
+ buttons.createEl('button',{text:'닫기'}).onclick=()=>this.close();
+ }
+}
 module.exports=class extends Plugin{
  async onload(){
  this.saved=await this.loadData()||{};
@@ -248,6 +311,10 @@ module.exports=class extends Plugin{
  const open=async()=>{let leaf=this.app.workspace.getLeavesOfType(TYPE)[0];if(!leaf){leaf=this.app.workspace.getLeaf('tab');await leaf.setViewState({type:TYPE,active:true});}this.app.workspace.revealLeaf(leaf);};
  this.addRibbonIcon('git-fork','문서 탐색기',open);
  this.addCommand({id:'open-filter-graph',name:'문서 탐색기 열기',callback:open});
+ const vault=this.app.vault.adapter.getBasePath?.()||'';
+ const setup=async force=>{if(!vault)return;if(!force&&this.app.loadLocalStorage(SETUP_SKIP))return;const needs=await setupNeeds(vault);if(force||needs.repo||needs.skills)new SetupModal(this.app,vault,needs).open();};
+ this.addCommand({id:'open-setup',name:'첫 세팅 열기',callback:()=>setup(true)});
+ this.app.workspace.onLayoutReady(()=>setup(false));
  }
 };
 module.exports.matches=matches;
@@ -255,3 +322,6 @@ module.exports.matches=matches;
 module.exports.sortDocuments=sortDocuments;
 
 module.exports.toggleFilter=toggleFilter;
+module.exports.setupNeeds=setupNeeds;
+module.exports.connectRepo=connectRepo;
+module.exports.linkSkills=linkSkills;

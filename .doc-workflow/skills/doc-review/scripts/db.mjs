@@ -1,10 +1,13 @@
 // doc-review가 쓰는 DB 조회 도우미. 읽기 전용 트랜잭션에서 SQL 한 문장을 돌려 JSON으로 찍는다.
 // 쓰기: node db.mjs "<코드 폴더>" "select ..."
-// 코드 폴더의 .env 파일에서 DATABASE_URL을 찾고, 코드 폴더에 깔린 pg 패키지로 PostgreSQL에 접속한다.
+// ~/.claude/doc-workflow.json에서 이 코드 폴더의 쌍에 dbUrlCommand가 있으면 코드 폴더에서 그 명령을 돌려 나온 글을 DATABASE_URL로 쓴다.
+// 없으면 코드 폴더의 .env 파일에서 DATABASE_URL을 찾는다. 코드 폴더에 깔린 pg 패키지로 PostgreSQL에 접속한다.
 // 접속 정보는 출력하지 않는다.
 import { createRequire } from 'node:module'
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
+import { execSync } from 'node:child_process'
 
 const [code, ...rest] = process.argv.slice(2)
 const sql = rest.join(' ').trim()
@@ -38,9 +41,33 @@ function findEnv(dir, depth) {
   return null
 }
 
-const env = findEnv(code, 3)
+const same = (a, b) => path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase()
+function fromCommand() {
+  let pairs
+  try {
+    pairs = JSON.parse(fs.readFileSync(path.join(os.homedir(), '.claude', 'doc-workflow.json'), 'utf8'))
+  } catch {
+    return null
+  }
+  const pair = (Array.isArray(pairs) ? pairs : [pairs]).find((x) => x?.code && same(x.code, code))
+  if (!pair?.dbUrlCommand) return null
+  let url
+  try {
+    url = execSync(pair.dbUrlCommand, { cwd: code, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 60000 }).trim()
+  } catch {
+    console.error('DB 확인 불가: doc-workflow.json의 dbUrlCommand가 실패했다')
+    process.exit(2)
+  }
+  if (!url) {
+    console.error('DB 확인 불가: doc-workflow.json의 dbUrlCommand가 아무것도 내지 않았다')
+    process.exit(2)
+  }
+  return { file: 'doc-workflow.json의 dbUrlCommand', url }
+}
+
+const env = fromCommand() ?? findEnv(code, 3)
 if (!env) {
-  console.error('DB 확인 불가: 코드 폴더의 .env 파일에서 DATABASE_URL을 찾지 못했다')
+  console.error('DB 확인 불가: doc-workflow.json에 dbUrlCommand가 없고, 코드 폴더의 .env 파일에서 DATABASE_URL을 찾지 못했다')
   process.exit(2)
 }
 if (!/^postgres(ql)?:\/\//.test(env.url)) {
@@ -55,7 +82,7 @@ try {
   process.exit(2)
 }
 
-console.error(`접속 정보: ${path.relative(code, env.file)}`)
+console.error(`접속 정보: ${path.isAbsolute(env.file) ? path.relative(code, env.file) : env.file}`)
 process.emitWarning = () => {}
 const c = new pg.Client({ connectionString: env.url, statement_timeout: 60000 })
 try {

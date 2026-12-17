@@ -9,4 +9,4 @@
 
 프로젝트마다 처음 쓸 때 보관함과 코드 폴더 위치를 한 번 묻습니다. 답은 `~/.claude/doc-workflow.json`에 저장됩니다.
 
-DB 확인은 코드 폴더의 `.env` 파일에 PostgreSQL `DATABASE_URL`이 있고 코드 폴더에 `pg` 패키지가 깔려 있을 때만 합니다. 읽기만 합니다.
+DB 확인은 코드 폴더에 `pg` 패키지가 깔려 있고 PostgreSQL `DATABASE_URL`을 찾을 때만 합니다. 읽기만 합니다. `~/.claude/doc-workflow.json`의 그 프로젝트 쌍에 `dbUrlCommand`가 있으면 코드 폴더에서 그 명령을 돌려 나온 글을 씁니다. 없으면 코드 폴더의 `.env` 파일에서 찾습니다.
